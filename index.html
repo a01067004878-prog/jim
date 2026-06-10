@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🌸 Jimin Moment RPG</title>
+
+<style>
+body{
+margin:0;
+font-family:"Segoe UI",sans-serif;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#ffe4f0,#e8ddff);
+transition:0.5s;
+}
+
+.card{
+width:90%;
+max-width:500px;
+background:white;
+border-radius:25px;
+padding:25px;
+text-align:center;
+box-shadow:0 20px 40px rgba(0,0,0,0.1);
+}
+
+h1{
+margin-bottom:10px;
+}
+
+#character{
+font-size:24px;
+font-weight:bold;
+margin:15px 0;
+}
+
+#desc{
+color:#666;
+margin-bottom:15px;
+}
+
+.stats{
+display:flex;
+justify-content:space-around;
+margin-bottom:10px;
+font-weight:bold;
+flex-wrap:wrap;
+gap:10px;
+}
+
+button{
+border:none;
+padding:12px;
+border-radius:12px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+margin:5px;
+}
+
+#newBtn{background:#ff69b4;width:100%;}
+#battleBtn{background:#7c3aed;width:48%;}
+#collectBtn{background:#06b6d4;width:48%;}
+#autoBtn{background:#f59e0b;width:100%;}
+
+#rarity{
+font-weight:bold;
+margin:10px 0;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🌸 Jimin Moment RPG</h1>
+
+<div class="stats">
+<div>📖 <span id="count">0</span></div>
+<div>🏆 <span id="win">0</span></div>
+<div>🪙 <span id="coin">0</span></div>
+</div>
+
+<div id="rarity">⚪ Normal</div>
+
+<div id="character">시작 준비 중...</div>
+<div id="desc"></div>
+
+<button id="newBtn">🌸 새로운 지민 모먼트</button>
+
+<button id="battleBtn">⚔️ 매력 배틀</button>
+<button id="collectBtn">📖 도감 보기</button>
+
+<button id="autoBtn">▶ 자동 생성</button>
+
+</div>
+
+<script>
+
+// ======================
+// 400 지민 자동 생성 시스템
+// ======================
+
+const prefix = [
+"🌸 공주","🍫 초코","🌙 꿈","☀️ 햇살","🧸 곰돌이",
+"💎 퀸","🌷 봄","🌌 별빛","🍓 딸기","🫧 거품"
+];
+
+const suffix = [
+"지민","지민이","지민짱","지민 공주","지민 요정"
+];
+
+function generateJiminList(){
+const list = [];
+
+for(let i=0;i<400;i++){
+
+const name =
+prefix[Math.floor(Math.random()*prefix.length)] +
+" " +
+suffix[Math.floor(Math.random()*suffix.length)];
+
+const power = Math.floor(Math.random()*100)+1;
+
+let desc = "";
+
+if(power>90) desc="전설급 매력 지민";
+else if(power>75) desc="매우 강한 매력";
+else if(power>50) desc="평균적인 지민";
+else desc="조용한 지민";
+
+list.push({
+name,
+power,
+desc
+});
+}
+
+return list;
+}
+
+// ======================
+// DATA
+// ======================
+
+const jiminList = generateJiminList();
+
+// ======================
+// STATE
+// ======================
+
+let collection = [];
+let wins = 0;
+let current = null;
+let auto = null;
+
+// ======================
+// UI
+// ======================
+
+const character = document.getElementById("character");
+const desc = document.getElementById("desc");
+const rarity = document.getElementById("rarity");
+
+const countEl = document.getElementById("count");
+const winEl = document.getElementById("win");
+
+// ======================
+// RANDOM
+// ======================
+
+function getRandom(){
+return jiminList[Math.floor(Math.random()*jiminList.length)];
+}
+
+// ======================
+// SHOW
+// ======================
+
+function show(){
+
+const j = getRandom();
+current = j;
+
+character.textContent = j.name;
+desc.textContent = j.desc;
+
+// rarity
+let r = "⚪ Normal";
+if(j.power>90) r="🌈 Legendary";
+else if(j.power>75) r="💜 Epic";
+else if(j.power>50) r="💙 Rare";
+
+rarity.textContent = r;
+
+// collection add
+if(!collection.find(x=>x.name===j.name)){
+collection.push(j);
+}
+
+update();
+}
+
+// ======================
+// BATTLE
+// ======================
+
+document.getElementById("battleBtn").onclick=()=>{
+
+if(!current)return;
+
+let enemy = Math.floor(Math.random()*100);
+
+if(current.power > enemy){
+wins++;
+alert("🏆 승리!");
+}else{
+alert("💔 패배...");
+}
+
+update();
+}
+
+// ======================
+// COLLECTION
+// ======================
+
+document.getElementById("collectBtn").onclick=()=>{
+
+let text="📖 지민 도감 (400종 시스템)\n\n";
+
+collection.forEach((c,i)=>{
+text+=`${i+1}. ${c.name}\n`;
+});
+
+alert(text);
+
+}
+
+// ======================
+// AUTO
+// ======================
+
+document.getElementById("autoBtn").onclick=()=>{
+
+if(auto){
+clearInterval(auto);
+auto=null;
+}else{
+show();
+auto=setInterval(show,2000);
+}
+
+}
+
+// ======================
+// NEW
+// ======================
+
+document.getElementById("newBtn").onclick=show;
+
+// ======================
+// UPDATE
+// ======================
+
+function update(){
+countEl.textContent=collection.length;
+winEl.textContent=wins;
+}
+
+// START
+show();
+
+</script>
+
+</body>
+</html>
